@@ -1,0 +1,4 @@
+# Runtime dependencies for the snake app + security package
+# (tkinter removed — replaced by curses which is stdlib)
+PyJWT==2.9.0
+cryptography==43.0.1

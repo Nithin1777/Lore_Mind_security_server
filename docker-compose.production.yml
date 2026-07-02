@@ -1,0 +1,46 @@
+# =============================================================================
+# Loremind Snake — Client Deployment
+#
+# Remote-only license architecture (AWS license server).
+# Run:
+#   docker compose run --rm snake
+# =============================================================================
+
+services:
+
+  snake:
+    image: snake:production
+    stdin_open: true
+    tty: true
+
+    # ── Container Hardening ─────────────────────────────────────────────────
+    read_only: true
+    tmpfs:
+      - /tmp:noexec,size=64M,mode=1777
+      - /var/lib/loremind:size=16M
+      - /var/log/loremind:size=32M
+
+    cap_drop:
+      - ALL
+
+    security_opt:
+      - "no-new-privileges:true"
+      - "seccomp=seccomp-profile.json"
+
+    user: "65534:65534"
+
+    secrets:
+      - license_token
+
+    environment:
+      TERM:             xterm-256color
+      TAMPER_LOG_PATH:  /var/log/loremind/tamper.log
+
+    # ── Network ──────────────────────────────────────────────────────────
+    # The container needs egress only to the license server (port 9000).
+    # Restrict outbound traffic at the host firewall level to prevent
+    # the container from being used as a pivot point.
+
+secrets:
+  license_token:
+    file: ./license_token.txt
